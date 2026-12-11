@@ -22,7 +22,7 @@ export function OTPCard({ otp, now }: { otp: OTPCode; now: number }) {
   const { copy, copied } = useCopy();
   const done = copied === otp.code;
   return (
-    <Card className="flex flex-col p-4 transition-colors hover:border-border-strong">
+    <Card className="flex min-w-0 flex-col p-4 transition-colors hover:border-border-strong">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{otp.sender_name || otp.sender}</p>
@@ -33,7 +33,7 @@ export function OTPCard({ otp, now }: { otp: OTPCode; now: number }) {
 
       <button
         onClick={() => copy(otp.code, "OTP copied")}
-        className="group mt-4 flex items-center justify-between gap-3 rounded-lg border border-border bg-background/60 px-4 py-3 text-left transition-colors hover:border-primary/50 cursor-pointer"
+        className="group mt-4 flex items-center justify-between gap-3 rounded-lg border border-border bg-background/60 px-4 py-3 max-sm:min-h-16 text-left transition-colors hover:border-primary/50 cursor-pointer"
         aria-label={`Copy code ${otp.code}`}
       >
         <span className="font-mono text-2xl font-semibold tracking-[0.25em] tabular">{otp.code}</span>
@@ -85,7 +85,7 @@ export function OTPPage() {
       {list.isError ? (
         <Card><ErrorState error={list.error} onRetry={() => list.refetch()} /></Card>
       ) : list.isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-48 rounded-xl" />)}</div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-48 rounded-xl" />)}</div>
       ) : items.length === 0 ? (
         <Card>
           <EmptyState
@@ -96,7 +96,7 @@ export function OTPPage() {
         </Card>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((otp) => <OTPCard key={otp.id} otp={otp} now={now} />)}
           </div>
           {list.data && list.data.pagination.pages > 1 && (

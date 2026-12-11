@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Bell,
   CheckCircle2,
   Clock,
   Database,
@@ -19,6 +20,7 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { CopyButton } from "@/components/CopyButton";
+import { NotificationsTab } from "@/components/Notifications";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -131,7 +133,7 @@ function DomainsTab() {
         </CardHeader>
         <CardContent>
           <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (name.trim()) add.mutate(); }}>
-            <Input placeholder="mail.yourdomain.com" value={name} onChange={(e) => setName(e.target.value)} aria-label="Domain name" className="flex-1" />
+            <Input placeholder="mail.yourdomain.com" value={name} onChange={(e) => setName(e.target.value)} aria-label="Domain name" className="sm:flex-1" />
             <NativeSelect value={provider} onChange={(e) => setProvider(e.target.value)} aria-label="Inbound provider" className="sm:w-48">
               <option value="">Default provider</option>
               <option value="mailgun">Mailgun</option>
@@ -197,7 +199,7 @@ function ProviderTab() {
   const p = health.data?.email_provider;
   const webhookUrl = `${window.location.origin}${p?.webhook_path ?? "/api/webhooks/inbound"}`;
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle>Inbound provider</CardTitle>
@@ -281,7 +283,7 @@ function RetentionTab() {
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setForm({ ...form, [k]: v });
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="grid gap-4 lg:grid-cols-2">
+    <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Clock className="size-4 text-violet-400" /> Message retention</CardTitle>
@@ -332,7 +334,7 @@ function RetentionTab() {
             <Label htmlFor="keywords">Context keywords (one per line)</Label>
             <Textarea id="keywords" rows={4} value={keywords} onChange={(e) => setKeywords(e.target.value)} />
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="trusted">Trusted senders</Label>
               <Textarea id="trusted" rows={3} placeholder="accounts.google.com" value={trusted} onChange={(e) => setTrusted(e.target.value)} />
@@ -374,7 +376,7 @@ function SecurityTab() {
   const sec = health.data?.security;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle>Change password</CardTitle>
@@ -460,6 +462,7 @@ const TABS = [
   { value: "domains", label: "Domains", icon: Globe },
   { value: "provider", label: "Email Provider", icon: Mail },
   { value: "retention", label: "Retention & OTP", icon: Clock },
+  { value: "notifications", label: "Notifications", icon: Bell },
   { value: "security", label: "Security", icon: Shield },
   { value: "system", label: "System", icon: Server },
 ];
@@ -471,14 +474,15 @@ export function SettingsPage() {
     <div className="animate-fade-in">
       <PageHeader title="Settings" description="Domains, email provider, retention, security and system status." />
       <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
-        <TabsList>
+        <TabsList className="max-sm:grid max-sm:h-auto max-sm:w-full max-sm:grid-cols-2">
           {TABS.map(({ value, label, icon: Icon }) => (
-            <TabsTrigger key={value} value={value}><Icon /> {label}</TabsTrigger>
+            <TabsTrigger key={value} value={value} className="max-sm:h-10"><Icon /> {label}</TabsTrigger>
           ))}
         </TabsList>
         <TabsContent value="domains"><DomainsTab /></TabsContent>
         <TabsContent value="provider"><ProviderTab /></TabsContent>
         <TabsContent value="retention"><RetentionTab /></TabsContent>
+        <TabsContent value="notifications"><NotificationsTab /></TabsContent>
         <TabsContent value="security"><SecurityTab /></TabsContent>
         <TabsContent value="system"><SystemTab /></TabsContent>
       </Tabs>

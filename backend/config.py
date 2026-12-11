@@ -34,8 +34,22 @@ def _list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
 
+def _database_url() -> str:
+    url = os.getenv("DATABASE_URL", "postgresql+psycopg://mailbox:mailbox@localhost:5432/mailbox_hub")
+    # Hosted Postgres (Neon etc.) hands out bare URLs; select the psycopg 3 driver.
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
+# Serverless hosting (Vercel): no Redis, no Celery, no long-lived sockets.
+SERVERLESS = _bool("SERVERLESS", False)
+
+
 class Config:
     ENV_NAME = "base"
+    SERVERLESS = SERVERLESS
     TESTING = False
     DEBUG = False
 
@@ -43,11 +57,14 @@ class Config:
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "")
 
     # --- Database -----------------------------------------------------------
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL", "postgresql+psycopg://mailbox:mailbox@localhost:5432/mailbox_hub"
-    )
+    SQLALCHEMY_DATABASE_URI = _database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    SQLALCHEMY_ENGINE_OPTIONS: dict = {"pool_pre_ping": True}
+    if SERVERLESS:
+        # Few connections per instance; no server-side prepares behind a pooler.
+        SQLALCHEMY_ENGINE_OPTIONS.update(pool_size=2, max_overflow=3, pool_recycle=240)
+        if SQLALCHEMY_DATABASE_URI.startswith("postgresql+psycopg"):
+            SQLALCHEMY_ENGINE_OPTIONS["connect_args"] = {"prepare_threshold": None}
 
     # --- Redis / Celery -------------------------------------------------------
     REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
@@ -100,6 +117,11 @@ class Config:
     )
     # Development escape hatch. Never enable in production.
     ALLOW_UNVERIFIED_DOMAINS = _bool("ALLOW_UNVERIFIED_DOMAINS", False)
+
+    # --- Web Push notifications (leave empty to disable) ------------------------------
+    VAPID_PUBLIC_KEY = os.getenv("VAPID_PUBLIC_KEY", "")
+    VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY", "")
+    VAPID_SUBJECT = os.getenv("VAPID_SUBJECT", "https://localhost")  # site URL or mailto:
 
     # --- Retention / limits --------------------------------------------------------
     MESSAGE_RETENTION_MINUTES = _int("MESSAGE_RETENTION_MINUTES", 10)

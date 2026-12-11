@@ -334,7 +334,23 @@ class WebhookReplay(db.Model):
     seen_at: Mapped[datetime] = _ts(default=utcnow, index=True)
 
 
+class PushSubscription(db.Model):
+    """A browser/phone that receives Web Push notifications."""
+
+    __tablename__ = "push_subscriptions"
+
+    id: Mapped[uuid.UUID] = UUID_PK()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    endpoint: Mapped[str] = mapped_column(String(1024), unique=True, nullable=False)
+    p256dh: Mapped[str] = mapped_column(String(255), nullable=False)
+    auth: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = _ts(default=utcnow)
+
+
 __all__ = [
+    "PushSubscription",
     "User",
     "Domain",
     "Mailbox",

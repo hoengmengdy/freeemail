@@ -31,6 +31,8 @@ def _check_db() -> dict:
 
 
 def _check_redis() -> dict:
+    if current_app.config["SERVERLESS"]:
+        return {"ok": True, "mode": "not used"}
     if current_app.config.get("TESTING"):
         return {"ok": True, "skipped": "testing"}
     try:
@@ -44,6 +46,8 @@ def _check_redis() -> dict:
 
 
 def _check_workers() -> dict:
+    if current_app.config["SERVERLESS"]:
+        return {"ok": True, "mode": "on request"}
     if current_app.config.get("CELERY_TASK_ALWAYS_EAGER"):
         return {"ok": True, "mode": "eager"}
     try:  # pragma: no cover - depends on infra

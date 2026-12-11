@@ -126,7 +126,7 @@ export function GeneratorPage() {
     <div className="animate-fade-in">
       <PageHeader title="Email Generator" description="Create up to 1,000 addresses at once on your own domain." />
 
-      <div className="grid gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-2 h-fit">
           <CardHeader>
             <CardTitle>New addresses</CardTitle>
@@ -168,7 +168,7 @@ export function GeneratorPage() {
                           key={n}
                           onClick={() => setCount(n)}
                           className={cn(
-                            "h-9 rounded-md border text-sm font-medium tabular transition-colors cursor-pointer",
+                            "h-9 max-sm:h-11 rounded-md border text-sm font-medium tabular transition-colors cursor-pointer",
                             count === n
                               ? "border-primary bg-primary-soft text-foreground"
                               : "border-border bg-background/40 text-muted-foreground hover:text-foreground hover:border-border-strong",
@@ -208,9 +208,9 @@ export function GeneratorPage() {
                       placeholder="newsletter"
                       maxLength={64}
                       autoComplete="off"
-                      className="h-9 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-subtle"
+                      className="h-9 max-sm:h-11 min-w-0 flex-1 bg-transparent px-3 text-base sm:text-sm outline-none placeholder:text-subtle"
                     />
-                    <span className="truncate pr-3 text-sm text-subtle">@{domainName}</span>
+                    <span className="min-w-0 max-w-[55%] truncate pr-3 text-sm text-subtle">@{domainName}</span>
                   </div>
                   <p className="text-xs text-subtle">Letters, digits, dot, dash and underscore.</p>
                 </TabsContent>
@@ -277,7 +277,7 @@ export function GeneratorPage() {
                   {results.map((m) => (
                     <li key={m.id} className="flex items-center gap-3 px-5 py-2 hover:bg-card-hover">
                       <Checkbox checked={selected.has(m.id)} onCheckedChange={() => toggle(m.id)} aria-label={`Select ${m.email_address}`} />
-                      <span className="min-w-0 flex-1 truncate font-mono text-sm">{m.email_address}</span>
+                      <span className="min-w-0 flex-1 break-all font-mono text-sm">{m.email_address}</span>
                       <Button variant="ghost" size="icon-sm" aria-label="Open inbox" title="Open inbox" onClick={() => navigate(`/inbox?mailbox=${m.id}`)}>
                         <Inbox />
                       </Button>

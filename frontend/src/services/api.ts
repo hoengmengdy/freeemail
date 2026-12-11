@@ -168,6 +168,14 @@ export const otpApi = {
   get: (id: string) => api.get<{ otp: OTPCode }>(`/otp/${id}`),
 };
 
+export const pushApi = {
+  config: () => api.get<{ enabled: boolean; public_key: string | null }>("/push/config"),
+  subscribe: (endpoint: string, keys: { p256dh: string; auth: string }) =>
+    api.post<{ ok: boolean }>("/push/subscribe", { endpoint, keys }),
+  unsubscribe: (endpoint: string) => api.post<{ ok: boolean }>("/push/unsubscribe", { endpoint }),
+  test: () => api.post<{ sent: number }>("/push/test"),
+};
+
 export const systemApi = {
   stats: () => api.get<Stats>("/stats"),
   activity: (query: { page?: number; per_page?: number } = {}) => api.get<Paginated<Activity>>("/activity", query),

@@ -78,6 +78,9 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
 
     register_error_handlers(app)
 
+    if app.config["SERVERLESS"]:
+        _register_request_maintenance(app)
+
     @app.teardown_appcontext
     def _shutdown_session(_exc=None):
         db.session.remove()
@@ -91,10 +94,12 @@ def _register_blueprints(app: Flask) -> None:
     from .routes.mailboxes import bp as mailboxes_bp
     from .routes.messages import bp as messages_bp
     from .routes.messages import otp_bp
+    from .routes.push import bp as push_bp
     from .routes.system import bp as system_bp
     from .webhooks.routes import bp as webhooks_bp
 
-    for bp in (auth_bp, domains_bp, mailboxes_bp, messages_bp, otp_bp, system_bp, webhooks_bp):
+    for bp in (auth_bp, domains_bp, mailboxes_bp, messages_bp, otp_bp, push_bp, system_bp,
+               webhooks_bp):
         app.register_blueprint(bp)
 
 
@@ -124,6 +129,35 @@ def _register_security_headers(app: Flask) -> None:
         resp.headers.setdefault("Content-Security-Policy",
                                 "default-src 'none'; frame-ancestors 'none'")
         return resp
+
+
+def _register_request_maintenance(app: Flask) -> None:
+    """Without Celery beat, run expiry on API traffic (at most every 30 seconds)."""
+    import time
+
+    from .tasks.maintenance import (
+        cleanup_security_tables_impl,
+        expire_mailboxes_impl,
+        purge_expired_messages_impl,
+    )
+
+    last_run = {"purge": 0.0, "cleanup": 0.0}
+
+    @app.before_request
+    def _maintain():
+        now = time.monotonic()
+        if last_run["purge"] and now - last_run["purge"] < 30:
+            return
+        last_run["purge"] = now
+        try:
+            purge_expired_messages_impl()
+            expire_mailboxes_impl()
+            if not last_run["cleanup"] or now - last_run["cleanup"] > 3600:
+                last_run["cleanup"] = now
+                cleanup_security_tables_impl()
+        except Exception:
+            db.session.rollback()
+            logging.getLogger("mailbox_hub").exception("Request-time maintenance failed")
 
 
 def _register_cli(app: Flask) -> None:

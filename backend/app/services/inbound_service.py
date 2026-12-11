@@ -22,7 +22,7 @@ from sqlalchemy.exc import IntegrityError
 from ..extensions import db
 from ..models import Attachment, Domain, Mailbox, Message, OTPCode
 from ..utils.time import ensure_utc, utcnow
-from . import realtime, settings_service, stats_service
+from . import push_service, realtime, settings_service, stats_service
 from .mailbox_service import domain_is_usable
 from .otp_detector import detect_otp
 from .sanitizer import html_to_text, sanitize_html
@@ -247,8 +247,10 @@ def process_inbound(email: ParsedEmail) -> ProcessResult:
             continue
 
         result.stored.append(address)
+        summary = message.to_summary()
+        push_service.notify_new_message(mailbox.user_id, summary)
         realtime.emit_to_user(mailbox.user_id, "message:new", {
-            "message": message.to_summary(),
+            "message": summary,
             "otp": message.otp_codes[0].to_dict() if message.otp_codes else None,
         })
     return result

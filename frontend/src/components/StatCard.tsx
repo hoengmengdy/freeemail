@@ -10,6 +10,7 @@ export function StatCard({
   icon: Icon,
   loading,
   accent = false,
+  className,
 }: {
   label: string;
   value: number | undefined;
@@ -17,9 +18,10 @@ export function StatCard({
   icon: LucideIcon;
   loading?: boolean;
   accent?: boolean;
+  className?: string;
 }) {
   return (
-    <Card className="p-4 sm:p-5">
+    <Card className={cn("p-4 sm:p-5", className)}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</p>
         <div className={cn("flex size-8 items-center justify-center rounded-lg", accent ? "bg-primary-soft text-violet-300" : "bg-background/60 text-muted-foreground")}>

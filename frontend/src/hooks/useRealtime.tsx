@@ -17,6 +17,19 @@ export function RealtimeProvider({ children, enabled }: { children: ReactNode; e
 
   useEffect(() => {
     if (!enabled) return;
+    if (import.meta.env.VITE_REALTIME === "polling") {
+      // Serverless hosting has no Socket.IO server, so refresh on a timer instead.
+      setStatus("connected");
+      const timer = window.setInterval(() => {
+        if (document.visibilityState === "visible") {
+          LIVE_KEYS.forEach((queryKey) => qc.invalidateQueries({ queryKey }));
+        }
+      }, 6_000);
+      return () => {
+        window.clearInterval(timer);
+        setStatus("disconnected");
+      };
+    }
     setStatus("connecting");
     const socket: Socket = io({
       path: "/socket.io",

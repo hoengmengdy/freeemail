@@ -29,3 +29,5 @@ Thumbs.db
 # Runtime
 backups/
 *.log
+
+.vercel

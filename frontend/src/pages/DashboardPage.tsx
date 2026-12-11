@@ -107,10 +107,10 @@ export function DashboardPage() {
         <StatCard label="Active mailboxes" value={s?.active_mailboxes} icon={MailCheck} loading={stats.isLoading} />
         <StatCard label="Received messages" value={s?.received_messages} hint={s ? `${s.live_messages} in inbox now` : undefined} icon={Inbox} loading={stats.isLoading} />
         <StatCard label="Detected OTP" value={s?.detected_otp} hint={s ? `${s.live_otp} active` : undefined} icon={KeyRound} loading={stats.isLoading} />
-        <StatCard label="Expired messages" value={s?.expired_messages} icon={Trash2} loading={stats.isLoading} />
+        <StatCard className="max-lg:col-span-2" label="Expired messages" value={s?.expired_messages} icon={Trash2} loading={stats.isLoading} />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Email usage</CardTitle>
@@ -141,7 +141,7 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="flex-row items-center justify-between">
             <div>

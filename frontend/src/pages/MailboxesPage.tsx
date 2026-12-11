@@ -122,14 +122,14 @@ export function MailboxesPage() {
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
             <Input className="pl-9" placeholder="Search address or label…" value={search} onChange={(e) => resetPage(setSearch)(e.target.value)} aria-label="Search mailboxes" />
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:flex">
+          <div className="grid grid-cols-2 gap-2 sm:flex">
             <NativeSelect aria-label="Status filter" value={status} onChange={(e) => resetPage(setStatus)(e.target.value)} className="sm:w-32">
               <option value="">All status</option>
               <option value="active">Active</option>
               <option value="disabled">Disabled</option>
               <option value="expired">Expired</option>
             </NativeSelect>
-            <NativeSelect aria-label="Domain filter" value={domainId} onChange={(e) => resetPage(setDomainId)(e.target.value)} className="sm:w-40">
+            <NativeSelect aria-label="Domain filter" value={domainId} onChange={(e) => resetPage(setDomainId)(e.target.value)} className="max-sm:order-last max-sm:col-span-2 sm:w-40">
               <option value="">All domains</option>
               {domains.data?.items.map((d) => <option key={d.id} value={d.id}>{d.domain_name}</option>)}
             </NativeSelect>
@@ -221,7 +221,8 @@ export function MailboxesPage() {
                 <li key={m.id} className="flex items-start gap-3 p-4">
                   <Checkbox className="mt-1" checked={selected.has(m.id)} onCheckedChange={() => toggle(m.id)} aria-label={`Select ${m.email_address}`} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-mono text-sm">{m.email_address}</p>
+                    <p className="break-all font-mono text-sm">{m.email_address}</p>
+                    {m.label && <p className="truncate text-xs text-subtle">{m.label}</p>}
                     <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                       <StatusBadge status={m.status} />
                       <span>{m.message_count ?? 0} msg · {m.received_count} total</span>
@@ -229,6 +230,11 @@ export function MailboxesPage() {
                     <div className="mt-2 flex gap-1">
                       <Button size="sm" variant="secondary" onClick={() => navigate(`/inbox?mailbox=${m.id}`)}><Inbox /> Inbox</Button>
                       <CopyButton value={m.email_address} label="Copy" toastLabel="Address copied" />
+                      {m.status !== "expired" && (
+                        <Button variant="ghost" size="icon-sm" aria-label={m.status === "active" ? "Disable" : "Enable"} onClick={() => toggleStatus.mutate(m)}>
+                          {m.status === "active" ? <Pause /> : <Play />}
+                        </Button>
+                      )}
                       <Button size="icon-sm" variant="destructive-ghost" aria-label="Delete" onClick={() => setPendingDelete([m])}><Trash2 /></Button>
                     </div>
                   </div>

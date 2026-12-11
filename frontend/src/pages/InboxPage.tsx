@@ -22,6 +22,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { EmailViewer } from "@/components/EmailViewer";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
+import { NotificationBanner } from "@/components/Notifications";
 import { Pagination } from "@/components/Pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -94,7 +95,7 @@ function MessageDetailPane({ id, onBack }: { id: string; onBack: () => void }) {
         <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label="Close" className="hidden lg:inline-flex"><X /></Button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-5 scrollbar-thin">
+      <div className="flex-1 overflow-y-auto p-4 scrollbar-thin sm:p-5">
         <h2 className="text-lg font-semibold leading-snug break-words">{message.subject || "(no subject)"}</h2>
         <div className="mt-4 flex items-start gap-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-violet-300">
@@ -105,11 +106,12 @@ function MessageDetailPane({ id, onBack }: { id: string; onBack: () => void }) {
               <span className="font-medium">{message.sender_name || message.sender}</span>
               {message.sender_name && <span className="text-muted-foreground"> &lt;{message.sender}&gt;</span>}
             </p>
-            <p className="truncate text-muted-foreground">
+            <p className="break-all text-muted-foreground">
               to <span className="font-mono text-xs">{message.recipient}</span>
             </p>
+            <p className="mt-0.5 text-xs text-subtle sm:hidden">{formatDateTime(message.received_at)}</p>
           </div>
-          <span className="shrink-0 text-xs text-subtle">{formatDateTime(message.received_at)}</span>
+          <span className="hidden shrink-0 text-xs text-subtle sm:block">{formatDateTime(message.received_at)}</span>
         </div>
 
         {message.otp_codes.length > 0 && (
@@ -151,7 +153,7 @@ function MessageDetailPane({ id, onBack }: { id: string; onBack: () => void }) {
             <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <Paperclip className="size-3.5" /> {message.attachments.length} attachment(s) · metadata only, files are not stored
             </p>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {message.attachments.map((a) => (
                 <li key={a.id} className={cn("flex items-center gap-3 rounded-lg border px-3 py-2", a.is_unsafe ? "border-destructive/40 bg-destructive-soft" : "border-border bg-background/40")}>
                   {a.is_unsafe ? <ShieldAlert className="size-4 shrink-0 text-red-400" /> : <Paperclip className="size-4 shrink-0 text-muted-foreground" />}
@@ -209,15 +211,17 @@ export function InboxPage() {
 
   return (
     <div className="animate-fade-in">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className={cn("mb-3 flex items-center justify-between gap-3 sm:mb-4", messageId && "max-lg:hidden")}>
         <div>
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Inbox</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Real incoming mail, updated live. Messages auto-delete after the retention window.</p>
+          <p className="mt-1 hidden text-sm text-muted-foreground sm:block">Real incoming mail, updated live. Messages auto-delete after the retention window.</p>
         </div>
         <Button variant="secondary" size="sm" onClick={() => markAll.mutate()} loading={markAll.isPending}>
           <CheckCheck /> Mark all read
         </Button>
       </div>
+
+      {!messageId && <NotificationBanner />}
 
       <Card className="grid grid-cols-1 overflow-hidden lg:h-[calc(100dvh-11rem)] lg:grid-cols-[minmax(320px,400px)_minmax(0,1fr)]">
         <div className={cn("flex min-h-0 min-w-0 flex-col border-border lg:border-r", messageId && "hidden lg:flex")}>
@@ -231,7 +235,7 @@ export function InboxPage() {
                 <button
                   key={f}
                   onClick={() => { setFilter(f); setPage(1); }}
-                  className={cn("h-7 shrink-0 rounded-md px-2.5 text-xs font-medium capitalize transition-colors cursor-pointer", filter === f ? "bg-elevated text-foreground" : "text-muted-foreground hover:text-foreground")}
+                  className={cn("h-7 max-sm:h-9 max-sm:px-3 shrink-0 rounded-md px-2.5 text-xs font-medium capitalize transition-colors cursor-pointer", filter === f ? "bg-elevated text-foreground" : "text-muted-foreground hover:text-foreground")}
                 >
                   {f === "otp" ? "With OTP" : f}
                 </button>
@@ -279,11 +283,11 @@ export function InboxPage() {
                         </div>
                         <p className={cn("truncate text-sm", m.is_read ? "text-muted-foreground" : "text-foreground")}>{m.subject || "(no subject)"}</p>
                         <p className="truncate text-xs text-subtle">{m.preview}</p>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                          {m.otp && <Badge className="font-mono"><KeyRound /> {m.otp}</Badge>}
+                        <div className="mt-1.5 flex items-center gap-1.5">
+                          {m.otp && <Badge className="shrink-0 font-mono"><KeyRound /> {m.otp}</Badge>}
                           {m.attachment_count > 0 && <Badge variant="secondary"><Paperclip /> {m.attachment_count}</Badge>}
-                          {!mailboxId && <span className="truncate font-mono text-[11px] text-subtle">{m.recipient}</span>}
-                          <Countdown to={m.expires_at} compact className="ml-auto text-[11px]" />
+                          {!mailboxId && <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-subtle">{m.recipient}</span>}
+                          <Countdown to={m.expires_at} compact className="ml-auto shrink-0 text-[11px]" />
                         </div>
                       </div>
                     </button>
@@ -306,7 +310,7 @@ export function InboxPage() {
         </div>
       </Card>
 
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-subtle">
+      <p className="mt-3 hidden items-center gap-1.5 text-xs text-subtle sm:flex">
         <AlertTriangle className="size-3" /> HTML is sanitized and rendered in an isolated sandbox. Scripts and remote content are blocked.
       </p>
     </div>

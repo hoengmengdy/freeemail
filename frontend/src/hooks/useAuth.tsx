@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { disablePush } from "@/hooks/usePush";
 import { AUTH_EXPIRED_EVENT, authApi } from "@/services/api";
 import type { User } from "@/types";
 
@@ -54,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       logout: async () => {
         try {
+          await disablePush().catch(() => undefined);
           await authApi.logout();
         } finally {
           qc.clear();
